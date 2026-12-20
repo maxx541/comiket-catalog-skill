@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+============================================================
+C109 商品資料整理 — 檔案地圖（全部放同一資料夾，靜態部署，無 build step）
+  index.html  本檔：HTML 結構 + 載入順序
+  style.css   樣式（配色先改 :root 變數；後面的規則會蓋掉前面的）
+  config.js   常改設定：三語字典 + 作品分類/別名（改文字、改分類改這裡）
+  terms.js    商品名詞彙表：通用詞 + 作品名 + 角色/繪師名（顯示時取代，見檔頭）
+  brand-i18n.js 品牌長文三語譯文（intro/活動/段落；缺譯回退 data.js 原文）
+  data.js     商品資料（改商品改這裡；欄位格式不要改，見 README）
+  app.js      程式（年齡門/語言/依攤位/依作品/收藏；分類設定在 config.js）
+  logo.jpg    同好會 logo（換圖直接換檔，檔名不變）
+載入順序：style.css → config.js → terms.js → brand-i18n.js → data.js → app.js（不要調換）
+============================================================
+-->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>C109商品資料整理｜商品整理 by 台灣GalGame同好會</title>
+  <meta name="claude:search" content="Comic Market 109（C109，2026年冬コミ）企業攤位中美少女遊戲（galgame）品牌的周邊商品一覽。依品牌分區可收合，每件商品一張卡片顯示圖片、品名與價格，附攤位號碼、簽名會等活動與官方連結。類似展會商品型錄或攤位指南。">
+  <link rel="stylesheet" href="style.css?v=20261220n">
+</head>
+<body class="gated">
+
+  <!-- 年齡門（18 禁確認；邏輯在 app.js 第 1 區，覆蓋層先擋住內容不閃爍） -->
+  <div id="agegate" role="dialog" aria-modal="true" aria-labelledby="agt">
+    <div class="gb">
+      <h2 id="agt" data-i18n="title">C109商品資料整理</h2>
+      <p data-i18n="ageText">本頁包含成人向け（18 禁）商品資訊，僅供已滿 18 歲的人瀏覽。</p>
+      <div class="gr">
+        <button type="button" class="y" id="agy" data-i18n="ageYes">我已滿 18 歲，進入</button>
+        <button type="button" id="agn" data-i18n="ageNo">未滿 18 歲，離開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁首：logo + 標題 + 語言切換（文字由 config.js 字典套用） -->
+  <header>
+    <div class="in">
+      <div class="brandrow">
+        <img class="logo" src="logo.jpg" data-i18n-alt="logoAlt" alt="台灣GalGame同好會 logo" width="84" height="84">
+        <div>
+          <h1 data-i18n="title">C109商品資料整理</h1>
+          <p class="credit" data-i18n="credit">商品整理 by 台灣GalGame同好會</p>
+          <!-- 社群連結：純 icon（帳號名只放 aria-label/title）；網址以 config.js 的 C109_SOCIAL 為準（app.js 會同步，這裡是無 JS 時的預設） -->
+          <p class="social">
+            <a class="soc" data-social="x" href="https://x.com/galgame122948" target="_blank" rel="noopener" aria-label="X @galgame122948" title="X @galgame122948"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20z"/></svg></a>
+            <a class="soc" data-social="facebook" href="https://www.facebook.com/share/19wwqRKCC9/" target="_blank" rel="noopener" aria-label="Facebook GalGame 同好會" title="Facebook GalGame 同好會"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.6V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.4H7.8V14h2.7v8h3z"/></svg></a>
+            <a class="soc" data-social="threads" href="https://www.threads.com/@galgame0720" target="_blank" rel="noopener" aria-label="Threads @galgame0720" title="Threads @galgame0720"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.2c5.4 0 9.8 4.4 9.8 9.8s-4.4 9.8-9.8 9.8S2.2 17.4 2.2 12 6.6 2.2 12 2.2zm0 2.1C7.7 4.3 4.3 7.7 4.3 12S7.7 19.7 12 19.7s7.7-3.4 7.7-7.7S16.3 4.3 12 4.3zm.2 2.2c1.9 0 3.4.8 4.4 2.2l-1.6 1.1c-.7-1-1.6-1.5-2.8-1.5-2 0-3.4 1.6-3.4 3.7s1.4 3.7 3.4 3.7c1.9 0 3-1.2 3.2-3H12V11h5.3c.1.3.1.7.1 1 0 3.3-2.2 5.5-5.2 5.5-3.1 0-5.4-2.4-5.4-5.5s2.3-5.5 5.4-5.5z"/></svg></a>
+          </p>
+        </div>
+        <div class="langsw" role="group" aria-label="Language">
+          <button type="button" data-lang="zh">繁中</button>
+          <button type="button" data-lang="ja">日本語</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+      <p class="lead"><span data-i18n="evName">コミックマーケット109（C109）</span><span class="lead-sep">｜</span><span data-i18n="introLead">美少女遊戲（galgame）品牌企業攤商品情報</span></p>
+      <dl class="evmeta">
+        <div><dt data-i18n="evDateL">日期</dt><dd data-i18n="evDate">2026-12-29（二）～12-31（四）</dd></div>
+        <div><dt data-i18n="evPlaceL">地點</dt><dd data-i18n="evPlace">東京ビッグサイト</dd></div>
+        <div><dt data-i18n="evTimeL">企業攤開放</dt><dd data-i18n="evTime">10:30–17:00（第 3 日 10:30–16:00）</dd></div>
+        <div><dt data-i18n="evHallsL">展廳</dt><dd data-i18n="evHalls">西 3・4／南 3・4 ホール</dd></div>
+      </dl>
+      <div class="headfoot">
+        <p class="stats" id="stats"></p>
+        <!-- 資料整理日由 app.js 讀 data.js 的 updated 欄位填入 -->
+        <p class="updated" data-i18n="intro2">以各社官方公告為準，價格與商品可能變動。</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 導覽：搜尋 + 依攤位／依作品／收藏清單 -->
+  <div class="nav">
+    <div class="in">
+      <input id="q" type="search" data-i18n-ph="ph" data-i18n-aria="searchAria"
+        placeholder="搜尋品牌、作品或商品（中／日／英皆可，如 五彩斑斕、Senren）"
+        aria-label="搜尋品牌、作品或商品">
+      <p class="searchcount" id="searchCount" aria-live="polite" hidden></p>
+      <div class="modes" role="group" data-i18n-aria="modesAria" aria-label="瀏覽方式">
+        <button type="button" id="mode-booth" class="on" aria-pressed="true" data-i18n="booth">依攤位</button>
+        <button type="button" id="mode-work" aria-pressed="false" data-i18n="work">依作品</button>
+        <button type="button" id="mode-fav" aria-pressed="false"><span data-i18n="fav">收藏清單</span><span class="favbadge" id="favBadge">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商品內容由 app.js 依 data.js 渲染 -->
+  <main></main>
+
+  <!-- 頁尾：版權聲明（文字在 config.js 字典 copy） -->
+  <footer>
+    <div class="in">
+      <p class="copy" data-i18n="copy">產品圖片、作品名稱、角色名稱與商標之著作權及相關權利均歸各原廠商／權利人所有。本站由 台灣GalGame同好會 非營利整理製作，僅作為資訊整理與介紹用途，與各廠商無關聯，亦非官方網站。商品圖片以連結方式引用各官方網站，價格與販售資訊以官方公告為準。如權利人認為本站內容有侵害權利之虞，請透過 <a href="https://www.facebook.com/share/19wwqRKCC9/" target="_blank" rel="noopener">台灣GalGame同好會 粉絲專頁</a>與我們聯絡，我們將儘速移除相關內容。</p>
+    </div>
+  </footer>
+
+  <button type="button" id="toTop" hidden data-i18n-aria="toTop" aria-label="返回頂部" title="返回頂部"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+
+  <!-- 載入順序不要調換：字典 → 資料 → 程式 -->
+  <script src="config.js?v=20261220n"></script>
+  <script src="terms.js?v=20261220n"></script>
+  <script src="brand-i18n.js?v=20261220n"></script>
+  <script src="data.js?v=20261220n"></script>
+  <script src="app.js?v=20261220n"></script>
+</body>
+</html>
